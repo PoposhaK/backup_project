@@ -18,7 +18,7 @@ FOLDER_NAME = "PYAPI-166"
 
 #Функция создания папки на Яндекс.Диске
 def create_folder():
-    headers = {
+    request_headers = {
         "Authorization": f"OAuth {TOKEN}"
     }
 
@@ -26,17 +26,17 @@ def create_folder():
         "path": FOLDER_NAME
     }
 
-    response = requests.put(
+    folder_response = requests.put(
     "https://cloud-api.yandex.net/v1/disk/resources",
-        headers=headers,
+        headers=request_headers,
         params=params
     )
 
-    if response.status_code == 201:
+    if folder_response.status_code == 201:
         print("Папка успешно создана!")
         logging.info("Папка успешно создана на Яндекс.Диске")
 
-    elif response.status_code == 409:
+    elif folder_response.status_code == 409:
         print("Папка уже существует!")
         logging.info("Папка уже существует на Яндекс.Диске")
 
@@ -44,35 +44,35 @@ def create_folder():
         print("Ошибка создания папки:", response.status_code)
         logging.error(
             "Ошибка создания папки. Код ответа: %s",
-            response.status_code
+            folder_response.status_code
         )
+        print("Подробности ошибки:", folder_response.text)
 
 # Функция получения фотографии кошки
-
 def get_cat_image(text):
     encoded_text = quote(text)
 
     url = f"https://cataas.com/cat/says/{encoded_text}"
 
-    response = requests.get(
+    image_response = requests.get(
         url,
         timeout=60
     )
 
-    response.raise_for_status()
+    image_response.raise_for_status()
 
     print("Фотография кошки успешно получена!")
 
     logging.info("Фотография кошки успешно получена")
 
-    return response.content
+    return image_response.content
 
     print("Ошибка получения фотографии:", response.status_code)
     return None
 
 # Функция получения ссылки для загрузки на Яндекс.Диск
 def get_upload_link(file_name):
-    headers = {
+    request_headers = {
         "Authorization": f"OAuth {TOKEN}"
     }
     path = f"{FOLDER_NAME}/{file_name}.jpg"
@@ -82,41 +82,41 @@ def get_upload_link(file_name):
         "overwrite": "true"
     }
 
-    response = requests.get(
+    upload_response = requests.get(
     "https://cloud-api.yandex.net/v1/disk/resources/upload",
-        headers=headers,
+        headers=request_headers,
         params=params
     )
 
-    if response.status_code == 200:
+    if upload_response.status_code == 200:
         print("Ссылка для загрузки получена!")
-        return response.json()["href"]
+        return upload_response.json()["href"]
 
-    print("Ошибка получения ссылки:", response.status_code)
+    print("Ошибка получения ссылки:", upload_response.status_code)
     return None
 
 # Функция загрузки фотографии на Яндекс.Диск
-def upload_image(upload_url, image_data):
-    response = requests.put(
-        upload_url,
-        data=image_data,
+def upload_image(upload_link, photo_data):
+    upload_response = requests.put(
+        upload_link,
+        data=photo_data,
         timeout=60
     )
-    if response.status_code in (201, 202):
+    if upload_response.status_code in (201, 202):
         with tqdm(
             total=len(image_data),
             desc="Загрузка фотографии",
             unit="B",
             unit_scale=True
         ) as progress:
-            progress.update(len(image_data))
+            progress.update(len(photo_data))
 
         print("Фотография успешно загружена на Яндекс.Диск!")
         logging.info("Фотография успешно загружена на яндекс.Диск")
         return True
 
-    print("Ошибка загрузки фотографии:", response.status_code)
-    print("Подробности ошибки:", response.text)
+    print("Ошибка загрузки фотографии:", upload_response.status_code)
+    print("Подробности ошибки:", upload_response.text)
     return False
 
 # Функция сохранения информации о фотографии в JSON
