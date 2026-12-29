@@ -40,11 +40,16 @@ def get_cat_image(text):
 
     url = f"https://cataas.com/cat/says/{encoded_text}"
 
-    response = requests.get(url, timeout=30)
+    response = requests.get(
+        url,
+        timeout=60
+    )
 
-    if response.status_code == 200:
-        print("Фотография кошки успешно получена!")
-        return response.content
+    response.raise_for_status()
+
+    print("Фотография кошки успешно получена!")
+
+    return response.content
 
     print("Ошибка получения фотографии:", response.status_code)
     return None
@@ -99,11 +104,29 @@ def upload_image(upload_url, image_data):
 
 # Функция сохранения информации о фотографии в JSON
 def save_image_info(file_name, image_size):
-    data = {
+    file_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "backup_info.json"
+    )
+
+    data = []
+
+    if os.path.exists(file_path):
+        with open(file_path, "r", encoding="utf-8") as file:
+            try:
+                data = json.load(file)
+            except json.JSONDecodeError:
+                data=[]
+
+        if isinstance(data, dict):
+            data = [data]
+
+    data.append({
         "file_name": file_name,
         "size": image_size
-    }
-    with open("backup_info.json", "w", encoding="utf-8") as file:
+    })
+
+    with open(file_path, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=4)
 
     print("Информация о фотографии сохранена в JSON!")
@@ -145,4 +168,3 @@ else:
                     )
     else:
         print("Ошибка подключения:", response.status_code)
-
