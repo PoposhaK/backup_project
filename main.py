@@ -1,11 +1,17 @@
 import os
 import requests
 import json
+import logging
 from dotenv import load_dotenv
 from urllib.parse import quote
 from tqdm import tqdm
 
 load_dotenv()
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
 
 TOKEN = os.getenv("YANDEX_TOKEN")
 FOLDER_NAME = "PYAPI-166"
@@ -28,10 +34,18 @@ def create_folder():
 
     if response.status_code == 201:
         print("Папка успешно создана!")
+        logging.info("Папка успешно создана на Яндекс.Диске")
+
     elif response.status_code == 409:
         print("Папка уже существует!")
+        logging.info("Папка уже существует на Яндекс.Диске")
+
     else:
         print("Ошибка создания папки:", response.status_code)
+        logging.error(
+            "Ошибка создания папки. Код ответа: %s",
+            response.status_code
+        )
 
 # Функция получения фотографии кошки
 
@@ -48,6 +62,8 @@ def get_cat_image(text):
     response.raise_for_status()
 
     print("Фотография кошки успешно получена!")
+
+    logging.info("Фотография кошки успешно получена")
 
     return response.content
 
@@ -96,6 +112,7 @@ def upload_image(upload_url, image_data):
             progress.update(len(image_data))
 
         print("Фотография успешно загружена на Яндекс.Диск!")
+        logging.info("Фотография успешно загружена на яндекс.Диск")
         return True
 
     print("Ошибка загрузки фотографии:", response.status_code)
@@ -130,6 +147,7 @@ def save_image_info(file_name, image_size):
         json.dump(data, file, ensure_ascii=False, indent=4)
 
     print("Информация о фотографии сохранена в JSON!")
+    logging.info("Информация о фотографии сохранена в JSON!")
 
 #Основная часть программы
 if not TOKEN:
