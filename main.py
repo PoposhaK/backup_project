@@ -2,21 +2,24 @@ import os
 import requests
 import json
 import logging
+
 from dotenv import load_dotenv
 from urllib.parse import quote
 from tqdm import tqdm
 
+# Загрузка переменных окружения
 load_dotenv()
 
+TOKEN = os.getenv("YANDEX_TOKEN")
+FOLDER_NAME = "PYAPI-166"
+
+# Настройка логирования
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-TOKEN = os.getenv("YANDEX_TOKEN")
-FOLDER_NAME = "PYAPI-166"
-
-#Функция создания папки на Яндекс.Диске
+# Функция создания папки на Яндекс.Диске
 def create_folder():
     request_headers = {
         "Authorization": f"OAuth {TOKEN}"
@@ -48,7 +51,7 @@ def create_folder():
         )
         print("Подробности ошибки:", folder_response.text)
 
-# Функция получения фотографии кошки
+# Функция получения фотографии кошки с текстом
 def get_cat_image(text):
     encoded_text = quote(text)
 
@@ -119,7 +122,7 @@ def upload_image(upload_link, photo_data):
     print("Подробности ошибки:", upload_response.text)
     return False
 
-# Функция сохранения информации о фотографии в JSON
+# Функция сохранения информации о загруженных фотографии в JSON
 def save_image_info(file_name, image_size):
     file_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
