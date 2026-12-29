@@ -8,7 +8,7 @@ from tqdm import tqdm
 load_dotenv()
 
 TOKEN = os.getenv("YANDEX_TOKEN")
-FOLDER_NAME = "PY-166"
+FOLDER_NAME = "PYAPI-166"
 
 #Функция создания папки на Яндекс.Диске
 def create_folder():
